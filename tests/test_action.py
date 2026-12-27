@@ -22,6 +22,7 @@ REPO_ROOT = Path(__file__).resolve().parents[1]
 SHA = "a1" * 32
 OTHER = "b2" * 32
 PIN = action.Pin("v1.2.3", SHA)
+EARLIER_TEMPLATES = ["workflow-v0.12.yml", "workflow-v0.13.yml"]
 
 
 @pytest.fixture(autouse=True)
@@ -160,9 +161,20 @@ def test_moves_an_older_release_pin(repo: GitRepo, capsys: pytest.CaptureFixture
     assert path.read_text("utf-8") == action.workflow_text(PIN)
 
 
-def test_updates_an_unedited_earlier_template(repo: GitRepo) -> None:
-    old = (REPO_ROOT / "tests" / "fixtures" / "workflow-v0.12.yml").read_text("utf-8")
-    assert {hashlib.sha256(old.encode()).hexdigest()} == action._EARLIER_TEMPLATES
+def _earlier_template(name: str) -> str:
+    return (REPO_ROOT / "tests" / "fixtures" / name).read_text("utf-8")
+
+
+def test_every_earlier_template_has_a_fixture() -> None:
+    texts = [_earlier_template(name) for name in EARLIER_TEMPLATES]
+    hashes = {hashlib.sha256(text.encode()).hexdigest() for text in texts}
+    assert hashes == action._EARLIER_TEMPLATES
+
+
+@pytest.mark.parametrize("name", EARLIER_TEMPLATES)
+def test_updates_an_unedited_earlier_template(repo: GitRepo, name: str) -> None:
+    # As an earlier release wrote it: with its own tag, and its wheel's hash from v0.13 on.
+    old = _earlier_template(name).replace("0" * 64, OTHER)
     path = _workflow(repo.root)
     path.parent.mkdir(parents=True)
     path.write_text(old.replace("v0.0.0", "v0.12.1"), encoding="utf-8")

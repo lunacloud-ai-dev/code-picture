@@ -20,7 +20,7 @@ commit titles are not clear to a user. Technical detail stays in `CHANGELOG.md`.
 - **Safer with code you don't trust.** Names from the code can no longer add formatting, mentions or hidden text to the picture or the pull request comment. Invisible characters are shown as visible codes, and names that mix look-alike letters are listed.
 - **Pull request pictures use the settings of the base branch.** Changed files that your settings leave out are now listed under the picture.
 - **`/luna-app-codepicture` treats code as data.** The agent is told not to follow instructions found in names or arguments. Run `luna-app-codepicture install-skill --force` to update your copy.
-- **New home: `lunacloud-ai-dev/code-picture`.** The project moved from `lunaai-lab`. Links, the project site and `install.py --upgrade` now use the new address; old GitHub links still redirect.
+- **New home: `lunacloud-ai-dev/codepicture`.** The project moved from `lunaai-lab`. Links, the project site and `install.py --upgrade` now use the new address; old GitHub links still redirect.
 
 ### Added
 

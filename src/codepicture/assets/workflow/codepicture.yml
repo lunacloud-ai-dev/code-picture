@@ -5,7 +5,7 @@ name: CodePicture
 # .github/workflows/codepicture.yml with CODEPICTURE_REF and CODEPICTURE_SHA256 set; when
 # copying it by hand, set both below (the hash is the wheel's line in the SHA256SUMS file
 # inside the release archive). Optionally add [tool.codepicture] to pyproject.toml.
-# Docs: https://github.com/lunacloud-ai-dev/code-picture#github-action
+# Docs: https://github.com/lunacloud-ai-dev/codepicture#github-action
 on:
   pull_request:
     paths: ["**.py", "**.java", "**.cs", "**.rs"] # `*.py` would only match the repo root
@@ -44,14 +44,14 @@ jobs:
         # Runs outside the checkout, so no file of the pull request is picked up. For a
         # Python-only repo, drop the last command (no dependencies then).
         env:
-          CODEPICTURE_REF: "v0.0.0" # release tag of code-picture
+          CODEPICTURE_REF: "v0.0.0" # release tag of codepicture
           CODEPICTURE_SHA256: "0000000000000000000000000000000000000000000000000000000000000000" # its wheel
         run: |
           cd "$RUNNER_TEMP"
           name="codepicture-${CODEPICTURE_REF#v}"
           wheel="$name-py3-none-any.whl"
           curl -fsSL --proto '=https' --retry 3 -o codepicture.zip \
-            "https://github.com/lunacloud-ai-dev/code-picture/releases/download/$CODEPICTURE_REF/$name.zip"
+            "https://github.com/lunacloud-ai-dev/codepicture/releases/download/$CODEPICTURE_REF/$name.zip"
           unzip -q -o -j codepicture.zip "$name/$wheel"
           echo "$CODEPICTURE_SHA256  $wheel" | sha256sum --strict --check
           unzip -q -o -j "$wheel" codepicture/assets/requirements-extras.txt

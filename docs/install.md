@@ -76,7 +76,7 @@ could not be added, the exit code is `1` and the message says so; the install st
 1. Finds the wheel. Run from an unpacked archive with no `--version` or `--upgrade`, it takes
    the wheel next to it and checks it against the `SHA256SUMS` beside it. Otherwise it
    downloads `SHA256SUMS` from
-   `github.com/lunacloud-ai-dev/code-picture/releases/{latest/download | download/vX.Y.Z}`, downloads
+   `github.com/lunacloud-ai-dev/codepicture/releases/{latest/download | download/vX.Y.Z}`, downloads
    the `codepicture-X.Y.Z.zip` it lists from the same tag, checks its SHA-256, and reads the
    wheel out of it (one named member; nothing else is extracted). Releases up to v0.2.1,
    which shipped the wheel as its own asset, are read that way. The repository is public, so
@@ -174,7 +174,7 @@ another release, pass `--ref vX.Y.Z --sha256 HASH`: HASH is the wheel's line in 
 
 ## Safety rules
 
-- `install.py` itself downloads only from `https://github.com/lunacloud-ai-dev/code-picture/releases/`
+- `install.py` itself downloads only from `https://github.com/lunacloud-ai-dev/codepicture/releases/`
   (enforced in code). With `--extras`, pip downloads the locked tree-sitter wheels from PyPI
   or your configured index, hash-checked. This is an explicit opt-in command; the CLI itself
   still makes no network calls.
@@ -182,7 +182,7 @@ another release, pass `--ref vX.Y.Z --sha256 HASH`: HASH is the wheel's line in 
   start it from are never loaded. On Windows it calls PowerShell by its full path.
 - `SHA256SUMS` comes from the same release, so the check catches corrupted or truncated
   downloads, not a compromised release. To check provenance as well, verify the archive with
-  `gh attestation verify codepicture-X.Y.Z.zip --repo lunacloud-ai-dev/code-picture` before you
+  `gh attestation verify codepicture-X.Y.Z.zip --repo lunacloud-ai-dev/codepicture` before you
   unpack it and install from its folder.
 - A launcher is overwritten or removed only if it carries the installer's marker line; any
   other file with one of the two names in the bin folder is left alone and reported.
