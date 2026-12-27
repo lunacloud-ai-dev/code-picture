@@ -1,4 +1,4 @@
-"""`codepicture install-action` and the packaged GitHub Action workflow."""
+"""`luna-app-codepicture install-action` and the packaged GitHub Action workflow."""
 
 from __future__ import annotations
 

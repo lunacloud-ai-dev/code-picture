@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Install, upgrade or uninstall the codepicture CLI for the current user.
+"""Install, upgrade or uninstall the luna-app-codepicture CLI for the current user.
 
     python3 install.py                         install the wheel in this release folder, or the
                                                latest GitHub Release when run on its own
@@ -25,7 +25,8 @@ Layout (see docs/install.md):
   home      ~/.local/share/codepicture (XDG_DATA_HOME), %LOCALAPPDATA%\\codepicture on Windows
             venv-<version>-<id>/   private virtual environment holding the wheel
             install.json           what was installed, used by --upgrade and --uninstall
-  launcher  ~/.local/bin/codepicture, or <home>\\bin\\codepicture.cmd on Windows. It runs
+  launcher  ~/.local/bin/luna-app-codepicture, or <home>\\bin\\luna-app-codepicture.cmd on
+            Windows, plus the same under its old name, codepicture. They run
             `<venv python> -I -m codepicture`, so files in the analysed repo can never
             shadow the package or the standard library.
 
@@ -48,7 +49,7 @@ ships next to the wheel (covered by its SHA256SUMS). pip installs them into the 
 with --require-hashes --only-binary :all: --no-deps, so a download that does not match the
 lock is refused and nothing is built from source. --upgrade keeps the recorded extras.
 
-GitHub Action: the installed CLI does the work (`codepicture install-action DIR --ref vX.Y.Z`).
+GitHub Action: the installed CLI does the work (`luna-app-codepicture install-action DIR --ref vX.Y.Z`).
 It writes DIR/.github/workflows/codepicture.yml and nothing else, never replaces an edited
 file, and does not commit or push. The file belongs to that repository, so install.json does
 not record it and --upgrade and --uninstall leave it alone.
@@ -78,6 +79,8 @@ from pathlib import Path, PurePath
 
 MIN_PYTHON = (3, 11)
 PACKAGE = "codepicture"
+COMMAND = "luna-app-codepicture"
+OLD_COMMAND = "codepicture"  # the command's first name, kept as a second launcher (ADR 0010)
 REPO = "lunacloud-ai-dev/code-picture"
 RELEASES = f"https://github.com/{REPO}/releases"
 MANIFEST = "install.json"
@@ -97,7 +100,7 @@ EXTRA_REQ_RE = re.compile(
 # A wheel is far smaller; this only stops a broken archive from filling memory.
 MAX_WHEEL_BYTES = 64 * 1024 * 1024
 USER_AGENT = "codepicture-installer"
-# Components this script manages. Milestone 2 adds the /code-picture command ("skill").
+# Components this script manages. Milestone 2 adds the /luna-app-codepicture command ("skill").
 COMPONENTS = ("cli",)
 
 Fetch = Callable[[str], bytes]
@@ -136,8 +139,8 @@ def default_bin_dir(environ: Mapping[str, str], windows: bool, user_home: Path, 
     return home / "bin" if windows else user_home / ".local" / "bin"
 
 
-def launcher_path(bin_dir: Path, windows: bool) -> Path:
-    return bin_dir / ("codepicture.cmd" if windows else "codepicture")
+def launcher_path(bin_dir: Path, windows: bool, name: str = COMMAND) -> Path:
+    return bin_dir / (f"{name}.cmd" if windows else name)
 
 
 def venv_python(venv: Path, windows: bool) -> Path:
@@ -176,6 +179,22 @@ def write_launcher(path: Path, python: Path, windows: bool) -> None:
     if not windows:
         tmp.chmod(0o755)
     os.replace(tmp, path)
+
+
+def write_launchers(bin_dir: Path, python: Path, ctx: Context) -> Path:
+    """Write the launcher and its old name; returns the launcher.
+
+    A `codepicture` that belongs to something else is no reason to fail: only the old name is
+    missing then.
+    """
+    launcher = launcher_path(bin_dir, ctx.windows)
+    write_launcher(launcher, python, ctx.windows)
+    old = launcher_path(bin_dir, ctx.windows, OLD_COMMAND)
+    if old.exists() and not is_our_launcher(old):
+        ctx.out(f"left {old} alone: it was not written by this installer")
+    else:
+        write_launcher(old, python, ctx.windows)
+    return launcher
 
 
 # ---- PATH (user scope) ----------------------------------------------------------------------------
@@ -792,7 +811,7 @@ def add_action(args: argparse.Namespace, ctx: Context, venv: Path, version: str)
     if folder is None:
         folder = ask_action_repo(ctx)
         if folder is None:
-            ctx.out("No GitHub Action added. Later: codepicture install-action DIR")
+            ctx.out("No GitHub Action added. Later: luna-app-codepicture install-action DIR")
             return
     target = (ctx.cwd / Path(folder).expanduser()).resolve()
     proc = ctx.runner([*cli, str(target), "--ref", f"v{version}"])
@@ -802,6 +821,17 @@ def add_action(args: argparse.Namespace, ctx: Context, venv: Path, version: str)
             f"codepicture {version} is installed, but the GitHub Action was not added:\n{detail}"
         )
     ctx.out(proc.stdout.strip())
+
+
+def add_missing_launcher(ctx: Context, current: Manifest) -> None:
+    """Add the new command when an install.py from before the rename did the last upgrade."""
+    bin_dir = Path(current.launcher).parent
+    if launcher_path(bin_dir, ctx.windows).exists():
+        return
+    launcher = write_launchers(bin_dir, venv_python(Path(current.venv), ctx.windows), ctx)
+    current.launcher = str(launcher)
+    write_manifest(ctx.home, current)
+    ctx.out(f"Added the `{COMMAND}` command: {launcher}")
 
 
 def do_install(args: argparse.Namespace, ctx: Context, *, upgrade: bool) -> int:
@@ -817,6 +847,7 @@ def do_install(args: argparse.Namespace, ctx: Context, *, upgrade: bool) -> int:
         if current is not None and not args.force:
             if package.version == current.version and extras == current.extras:
                 ctx.out(f"codepicture {current.version} is already installed (--force reinstalls)")
+                add_missing_launcher(ctx, current)
                 add_action(args, ctx, Path(current.venv), current.version)
                 return 0
             if upgrade and version_key(package.version) < version_key(current.version):
@@ -832,9 +863,8 @@ def do_install(args: argparse.Namespace, ctx: Context, *, upgrade: bool) -> int:
         with_extras = f" with extras {', '.join(extras)}" if extras else ""
         ctx.out(f"Installing codepicture {package.version}{with_extras} into {ctx.home}")
         venv = build_venv(ctx.home, package, ctx.python, ctx.runner, ctx.windows, requirements)
-    launcher = launcher_path(ctx.bin_dir, ctx.windows)
     try:
-        write_launcher(launcher, venv_python(venv, ctx.windows), ctx.windows)
+        launcher = write_launchers(ctx.bin_dir, venv_python(venv, ctx.windows), ctx)
     except BaseException:
         shutil.rmtree(venv, ignore_errors=True)
         raise
@@ -860,7 +890,7 @@ def do_install(args: argparse.Namespace, ctx: Context, *, upgrade: bool) -> int:
     ctx.out(f"Installed codepicture {package.version}{was}{with_extras}: {launcher}")
     on_path = path_contains(ctx.environ.get("PATH", ""), ctx.bin_dir)
     if path_added and not on_path:
-        ctx.out(f"Added {ctx.bin_dir} to your user PATH. Open a new terminal to use `codepicture`.")
+        ctx.out(f"Added {ctx.bin_dir} to your user PATH. Open a new terminal to use `{COMMAND}`.")
     elif not on_path:
         ctx.out(f"{ctx.bin_dir} is not on your PATH. Add it, or run {launcher} directly.")
     add_action(args, ctx, venv, package.version)
@@ -870,9 +900,11 @@ def do_install(args: argparse.Namespace, ctx: Context, *, upgrade: bool) -> int:
 def do_uninstall(ctx: Context) -> int:
     manifest = read_manifest(ctx.home)
     removed: list[str] = []
-    launchers = {launcher_path(ctx.bin_dir, ctx.windows)}
+    bin_dirs = {ctx.bin_dir}
     if manifest is not None:
-        launchers.add(Path(manifest.launcher))
+        bin_dirs.add(Path(manifest.launcher).parent)
+    names = (COMMAND, OLD_COMMAND)
+    launchers = {launcher_path(d, ctx.windows, name) for d in bin_dirs for name in names}
     for launcher in sorted(launchers):
         if launcher.exists():
             if is_our_launcher(launcher):
@@ -909,7 +941,7 @@ def do_uninstall(ctx: Context) -> int:
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="install.py",
-        description="Install, upgrade or uninstall the codepicture CLI for the current user.",
+        description="Install, upgrade or uninstall the luna-app-codepicture CLI for the current user.",
     )
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument("--upgrade", action="store_true", help="move to the latest release")

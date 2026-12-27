@@ -29,8 +29,8 @@ def test_version_flag(capsys: pytest.CaptureFixture[str]) -> None:
 def test_no_arguments_prints_help(capsys: pytest.CaptureFixture[str]) -> None:
     assert main([]) == 0
     out = capsys.readouterr().out
-    assert "usage: codepicture" in out
-    assert "codepicture diff [-h]" in out
+    assert "usage: luna-app-codepicture" in out
+    assert "luna-app-codepicture diff [-h]" in out
 
 
 @pytest.mark.parametrize("flag", ["-h", "-help", "--help"])
@@ -48,7 +48,7 @@ def test_help_flags_show_version_commands_and_usage(
         ("help", "show this help"),
     ]:
         assert re.search(rf"^ +{command} +{summary}", out, re.MULTILINE)
-        assert f"codepicture {command} [-h]" in out
+        assert f"luna-app-codepicture {command} [-h]" in out
 
 
 def test_help_command_matches_help_flag(capsys: pytest.CaptureFixture[str]) -> None:
@@ -63,7 +63,7 @@ def test_help_command_matches_help_flag(capsys: pytest.CaptureFixture[str]) -> N
 def test_help_for_one_command(command: str, capsys: pytest.CaptureFixture[str]) -> None:
     assert main(["help", command]) == 0
     from_command = capsys.readouterr().out
-    assert from_command.startswith(f"usage: codepicture {command} ")
+    assert from_command.startswith(f"usage: luna-app-codepicture {command} ")
     with pytest.raises(SystemExit) as exc:
         main([command, "-help"])
     assert exc.value.code == 0
@@ -147,21 +147,24 @@ def test_two_formats_without_out_go_to_temp_with_mermaid_on_stdout(
     tmp_path: Path,
     capsys: pytest.CaptureFixture[str],
 ) -> None:
-    """The /code-picture run: files in a temp folder, Mermaid and impact summary printed."""
+    """The /luna-app-codepicture run: files in a temp folder, Mermaid and impact summary printed."""
     monkeypatch.setattr(tempfile, "mkdtemp", lambda prefix: str(tmp_path / "tmpout"))
     argv = ["diff", str(shop.root), "--base", "main", "--format", "mermaid", "--format", "html"]
     assert main(argv) == 0
     captured = capsys.readouterr()
     assert sorted(p.name for p in (tmp_path / "tmpout").iterdir()) == ["diff.html", "diff.mmd"]
     assert captured.out == (tmp_path / "tmpout" / "diff.mmd").read_text(encoding="utf-8")
-    assert "codepicture: Changed (1): shop.billing.calc_total()" in captured.err
+    assert "luna-app-codepicture: Changed (1): shop.billing.calc_total()" in captured.err
     assert (
-        "codepicture: Deleted (2): shop.billing.legacy_total(), shop.checkout.old_entry()"
+        "luna-app-codepicture: Deleted (2): shop.billing.legacy_total(), shop.checkout.old_entry()"
         in captured.err
     )
-    assert "codepicture: Affected callers (1): shop.checkout.Service.submit_order()" in captured.err
     assert (
-        "codepicture: Calls into (2): shop.billing.apply_discount(), shop.tax.tax_rate()"
+        "luna-app-codepicture: Affected callers (1): shop.checkout.Service.submit_order()"
+        in captured.err
+    )
+    assert (
+        "luna-app-codepicture: Calls into (2): shop.billing.apply_discount(), shop.tax.tax_rate()"
         in captured.err
     )
     assert str(tmp_path / "tmpout" / "diff.html") in captured.err
@@ -187,7 +190,7 @@ def test_out_dir_uses_config_formats(
     assert main(["diff", str(shop.root), "--base", "main", "--out", str(out)]) == 0
     assert sorted(p.name for p in out.iterdir()) == ["diff.html", "diff.mmd"]
     err = capsys.readouterr().err
-    assert "codepicture: wrote" in err
+    assert "luna-app-codepicture: wrote" in err
     assert "nodes; 0 calls unresolved" in err
     assert "\r\n" not in (out / "diff.mmd").read_text(encoding="utf-8", errors="strict")
 

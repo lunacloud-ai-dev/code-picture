@@ -1,4 +1,4 @@
-"""`codepicture install-action`: add the CodePicture GitHub Action to a repository.
+"""`luna-app-codepicture install-action`: add the CodePicture GitHub Action to a repository.
 
 Writes `.github/workflows/codepicture.yml` from the packaged copy of
 `examples/workflows/codepicture.yml`, pinned to one codepicture release and the SHA-256 of
@@ -13,6 +13,8 @@ import re
 from dataclasses import dataclass
 from importlib import metadata, resources
 from pathlib import Path
+
+from codepicture import COMMAND
 
 WORKFLOW_PATH = (".github", "workflows", "codepicture.yml")
 # The first release whose wheel holds the parsers' hash list, which the workflow reads.
@@ -147,7 +149,7 @@ def install(root: Path, pin: Pin, *, force: bool) -> Written:
         else:
             raise ActionError(
                 f"{path} already exists and differs from this version's workflow; "
-                "left as it is (codepicture install-action --force replaces it)"
+                f"left as it is ({COMMAND} install-action --force replaces it)"
             )
     try:
         path.parent.mkdir(parents=True, exist_ok=True)

@@ -1,6 +1,6 @@
 """Plain-text impact summary of a diff `View`: what changed and what it touches.
 
-The `/code-picture` command and the CLI's stderr report use it, so an agent or a person can
+The `/luna-app-codepicture` command and the CLI's stderr report use it, so an agent or a person can
 say "what changed and what it affects" without reading the Mermaid.
 """
 

@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## What this is
 
-`codepicture`: a CLI that turns a Python git diff (or a whole repo) into a call-graph
+`luna-app-codepicture` (package `codepicture`): a CLI that turns a Python git diff (or a whole repo) into a call-graph
 diagram (Mermaid + self-contained offline HTML). Pure stdlib, **zero runtime dependencies**,
 Python ≥ 3.11. Code under analysis is only parsed with `ast`, never imported or executed.
 README.md is the product spec (including future releases); ADRs in `docs/adr/` record
@@ -118,11 +118,15 @@ Pipeline (`pipeline.py` glues it): **git → parse → resolve → diff-map → 
 - README documents some not-yet-built features by milestone, not version (e.g. SVG/PNG/PDF
   is milestone 7). The Action (milestone 3) is `render/comment.py` + `--format comment`, with
   `examples/workflows/codepicture.yml` and its dogfood twin `.github/workflows/codepicture.yml`
-  (a test keeps them identical apart from the install step). `codepicture install-action`
+  (a test keeps them identical apart from the install step). `luna-app-codepicture install-action`
   (`action.py`) writes the packaged copy, `src/codepicture/assets/workflow/codepicture.yml`; keep
   it identical to the example (tested). It pins a release tag plus the wheel's SHA-256; when the
-  template changes after a release, add the old one's hash to `_EARLIER_TEMPLATES`. `install.py` offers it at the end of an install. `/code-picture` (milestone 2) ships as
-  `src/codepicture/assets/skill/code-picture/SKILL.md` + `skill.py`; keep the dogfood copies in
-  `.claude/skills/code-picture/` and `.agents/skills/code-picture/` identical (a test checks them).
+  template changes after a release, add the old one's hash to `_EARLIER_TEMPLATES`. `install.py` offers it at the end of an install. `/luna-app-codepicture` (milestone 2) ships as
+  `src/codepicture/assets/skill/luna-app-codepicture/SKILL.md` + `skill.py`; keep the dogfood copies in
+  `.claude/skills/luna-app-codepicture/` and `.agents/skills/luna-app-codepicture/` identical (a test checks them).
+  Names (ADR 0010): both commands are `luna-app-codepicture` (`COMMAND`, `SKILL_NAME`). The old
+  `codepicture` stays as a second console script and launcher: the Action workflow calls it, so it
+  also works with older pinned releases. Package, config keys, `--version` output (older
+  `install.py` copies compare it) and file names keep `codepicture`.
   ADRs' `v0.x` labels map to milestones in order. Check `cli.py` before assuming
   a flag exists.

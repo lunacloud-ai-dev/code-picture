@@ -1,7 +1,7 @@
 # Installing codepicture
 
-`scripts/install.py` installs, upgrades and uninstalls the `codepicture` CLI for the current
-user on macOS, Linux and Windows. It needs Python 3.11 or newer and nothing else: no pip on
+`scripts/install.py` installs, upgrades and uninstalls the `luna-app-codepicture` CLI for the
+current user on macOS, Linux and Windows. It needs Python 3.11 or newer and nothing else: no pip on
 the system Python, no pipx, no uv, no admin rights. `install.sh` (macOS, Linux) and
 `install.ps1` (Windows) are thin wrappers that find a suitable Python and run it.
 
@@ -61,7 +61,7 @@ From a checkout (no wheel next to the script, so it downloads the latest release
 | `--github-action DIR` | Also add the pull request GitHub Action to the git repository in `DIR`, without asking. See [GitHub Action](#github-action) |
 | `--no-github-action` | Do not ask about the GitHub Action |
 | `--upgrade` | Needs an existing install. No-op when already on that version (and extras); refuses to go back a version without `--force` |
-| `--uninstall` | Removes the launcher, the private venv, the install record and (Windows) the PATH entry it added |
+| `--uninstall` | Removes both launchers, the private venv, the install record and (Windows) the PATH entry it added |
 | `--force` | Reinstall the same version, or downgrade |
 | `--home DIR`, `--bin-dir DIR` | Install somewhere else (also `CODEPICTURE_HOME`, `CODEPICTURE_BIN_DIR`) |
 | `--no-modify-path` | Windows: do not add the launcher folder to the user PATH |
@@ -86,19 +86,32 @@ could not be added, the exit code is `1` and the message says so; the install st
    nothing comes from PyPI. It then runs `python -I -m codepicture --version` and checks the
    output before switching over.
    With `--extras` (or extras recorded by an earlier install), see [Language extras](#language-extras).
-3. Writes the launcher, then `<home>/install.json` (version, venv, launcher, PATH entry,
+3. Writes the two launchers, then `<home>/install.json` (version, venv, launcher, PATH entry,
    components, extras), then deletes older venvs. A failure before the launcher is written leaves the
    previous install untouched.
 
 | | macOS / Linux | Windows |
 |---|---|---|
 | Home | `$XDG_DATA_HOME/codepicture` or `~/.local/share/codepicture` | `%LOCALAPPDATA%\codepicture` |
-| Launcher | `~/.local/bin/codepicture` (`/bin/sh` script) | `<home>\bin\codepicture.cmd` |
+| Launcher | `~/.local/bin/luna-app-codepicture` (`/bin/sh` script) | `<home>\bin\luna-app-codepicture.cmd` |
+| Old name | `~/.local/bin/codepicture`, same script | `<home>\bin\codepicture.cmd` |
 | PATH | Not changed: prints a hint when `~/.local/bin` is not on PATH. Shell rc files are never edited | Adds the launcher folder to the user PATH (`HKCU\Environment`), keeping its registry type; uninstall removes only that entry |
 
-The launcher runs `<venv python> -I -m codepicture`. Isolated mode means a repository you
+Both launchers run `<venv python> -I -m codepicture`. Isolated mode means a repository you
 analyse can never shadow the package or the standard library with its own files (for example a
 `codepicture/` or `ast.py` in the folder you run it from), and `PYTHON*` variables are ignored.
+
+### The old `codepicture` command
+
+The command was called `codepicture` before the rename to `luna-app-codepicture`
+([ADR 0010](adr/0010-rename-commands.md)). The old name still works and does the same, so scripts
+and agent permissions that use it keep working.
+
+- If another program already has a `codepicture` file in the launcher folder, the installer leaves
+  it alone, says so, and adds only `luna-app-codepicture`.
+- An `install.py` from before the rename knows only the old name: its `--upgrade` installs the new
+  release but not the new command. Run the `install.py` of the new archive once to add it, even
+  when it says that the version is already installed.
 
 ## Language extras
 
@@ -137,7 +150,7 @@ Repository folder [/home/me/work/shop]:
 ```
 
 The suggested folder is the git repository you run the installer from, if any. A yes runs
-`codepicture install-action DIR --ref vX.Y.Z` with the version just installed, which writes
+`luna-app-codepicture install-action DIR --ref vX.Y.Z` with the version just installed, which writes
 `.github/workflows/codepicture.yml` at the root of that repository. It is a local file: review,
 commit and push it yourself to turn the Action on.
 
@@ -151,8 +164,8 @@ another release, pass `--ref vX.Y.Z --sha256 HASH`: HASH is the wheel's line in 
 - **Existing workflow:** the same file is left as is. An unedited one for
   another release, v0.12 included, is updated. Anything else (edits, a commit SHA, another hash
   for the same release) is kept and reported;
-  `codepicture install-action DIR --force` replaces it.
-- **Upgrade** leaves workflows in your repositories alone. Run `codepicture install-action DIR`
+  `luna-app-codepicture install-action DIR --force` replaces it.
+- **Upgrade** leaves workflows in your repositories alone. Run `luna-app-codepicture install-action DIR`
   to move one to the version you have.
 - **Uninstall** leaves them too: the Action installs its own copy of codepicture on GitHub.
   Delete the workflow file to stop it. `install.json` does not record repositories.
@@ -172,17 +185,17 @@ another release, pass `--ref vX.Y.Z --sha256 HASH`: HASH is the wheel's line in 
   `gh attestation verify codepicture-X.Y.Z.zip --repo lunacloud-ai-dev/code-picture` before you
   unpack it and install from its folder.
 - A launcher is overwritten or removed only if it carries the installer's marker line; any
-  other `codepicture` file in the bin folder is left alone and reported.
+  other file with one of the two names in the bin folder is left alone and reported.
 - Upgrade and uninstall delete only what the installer created. In the home folder that is the
   venv named in `install.json` and leftover `venv-X.Y.Z-<id>` folders that hold codepicture.
   Uninstall also removes `install.json`, then the Windows `bin` folder and the home folder if
   they are empty.
 - The `.cmd` launcher passes arguments through `cmd.exe`, which expands `%VAR%` in them.
-  Normal `codepicture` arguments are unaffected.
+  Normal arguments are unaffected.
 
-## Later: the `/code-picture` command (milestone 2)
+## Later: the `/luna-app-codepicture` command (milestone 2)
 
-`install.json` records `components` (`["cli"]` today). The `/code-picture` milestone can add
+`install.json` records `components` (`["cli"]` today). The `/luna-app-codepicture` milestone can add
 a component for the Claude Code / Copilot command, installed and removed by the same script, which calls the
 recorded venv's Python the way the launcher does.
 

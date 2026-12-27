@@ -2,6 +2,8 @@
 
 - **Status:** Accepted
 - **Date:** 2026-12-20
+- **Amended by:** [ADR 0010](0010-rename-commands.md) (both commands are now
+  `luna-app-codepicture`)
 - **Deciders:** Emre
 - **Amends:** [ADR 0003](0003-local-worktree-and-claude-code-command.md) Decision 2
   (`/code-picture` Claude Code skill) and Decision 4 (v0.2 scope)

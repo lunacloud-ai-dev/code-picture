@@ -2,6 +2,8 @@
 
 - **Status:** Accepted
 - **Date:** 2026-12-19
+- **Amended by:** [ADR 0010](0010-rename-commands.md) (both commands are now
+  `luna-app-codepicture`)
 - **Deciders:** Emre
 - **Amends:** [ADR 0001](0001-v0-scope-and-architecture.md) Decision 1 (release order) and
   Decision 4 (render release); [ADR 0002](0002-v0.1-implementation-decisions.md) Decision 3

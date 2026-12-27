@@ -6,7 +6,7 @@
 <meta name="color-scheme" content="light dark">
 <script>try{const s=localStorage.getItem("cp-theme");if(s==="light"||s==="dark")document.querySelector('meta[name="color-scheme"]').content=s}catch{}</script>
 <title>CodePicture — See What a Python Pull Request Changes, as a Diagram</title>
-<meta name="description" content="A picture is worth a thousand lines of code. CodePicture turns a Python pull request into a call-graph diagram: changed, added and deleted functions, their callers and callees. The CLI, the /code-picture command for Claude Code, GitHub Copilot, Gemini CLI and Google Antigravity, and the GitHub Action are available now.">
+<meta name="description" content="A picture is worth a thousand lines of code. CodePicture turns a Python pull request into a call-graph diagram: changed, added and deleted functions, their callers and callees. The CLI, the /luna-app-codepicture command for Claude Code, GitHub Copilot, Gemini CLI and Google Antigravity, and the GitHub Action are available now.">
 <link rel="icon" href="logo.svg" type="image/svg+xml">
 <style>
 @layer reset, tokens, base, layout, components, utilities;
@@ -2116,7 +2116,7 @@
         </li>
         <li class="cli">
           <a class="map-link" href="#claude-code">
-            <strong>/code-picture</strong>
+            <strong>/luna-app-codepicture</strong>
             <small>Claude, Copilot, Gemini, Antigravity</small>
           </a>
         </li>
@@ -2173,8 +2173,8 @@
       <li class="tool-card"><h3>Mermaid + zoomable HTML</h3><p>Mermaid that GitHub renders natively, and an offline HTML page with zoom, fit and node search. <code>clean</code> or hand-drawn <code>sketch</code> style.</p><a class="tool-card-link" href="#outputs">Outputs <span aria-hidden="true">→</span></a></li>
       <li class="tool-card"><h3>External interactions</h3><p>Network calls, external tools, shell scripts, file I/O, databases and environment variables each get their own icon and colour, in Python, Java, C# and Rust, with arrows labelled by what is called (<code>git</code>, <code>requests.get</code>, <code>$HOME</code>).</p><a class="tool-card-link" href="#outputs">Outputs <span aria-hidden="true">→</span></a></li>
       <li class="tool-card"><h3>Edge labels</h3><p>Each call edge shows the arguments at the call site and the callee’s signature. Untyped return types are inferred and marked <code>~</code>. Turn them off with <code>--no-edge-labels</code> or the HTML toggle.</p><a class="tool-card-link" href="#cli">CLI preview <span aria-hidden="true">→</span></a></li>
-      <li class="tool-card"><h3>Install, upgrade, uninstall</h3><p>One installer for macOS, Linux and Windows that checks <code>SHA256SUMS</code>, keeps a private environment and adds a <code>codepicture</code> command. <code>codepicture help</code> lists every command.</p><a class="tool-card-link" href="#download">Download <span aria-hidden="true">→</span></a></li>
-      <li class="tool-card"><h3><code>/code-picture</code> command</h3><p>In Claude Code, GitHub Copilot, Gemini CLI or Google Antigravity, <code>/code-picture</code> shows the diagram and a short summary in chat, including uncommitted changes: what changed, which callers it affects, and callers of deleted code.</p><a class="tool-card-link" href="#claude-code">Command preview <span aria-hidden="true">→</span></a></li>
+      <li class="tool-card"><h3>Install, upgrade, uninstall</h3><p>One installer for macOS, Linux and Windows that checks <code>SHA256SUMS</code>, keeps a private environment and adds a <code>luna-app-codepicture</code> command. <code>luna-app-codepicture help</code> lists every command.</p><a class="tool-card-link" href="#download">Download <span aria-hidden="true">→</span></a></li>
+      <li class="tool-card"><h3><code>/luna-app-codepicture</code> command</h3><p>In Claude Code, GitHub Copilot, Gemini CLI or Google Antigravity, <code>/luna-app-codepicture</code> shows the diagram and a short summary in chat, including uncommitted changes: what changed, which callers it affects, and callers of deleted code.</p><a class="tool-card-link" href="#claude-code">Command preview <span aria-hidden="true">→</span></a></li>
       <li class="tool-card"><h3>GitHub Action</h3><p>One sticky PR comment per pull request with the diagram, what it affects, an unresolved-call count, a link to the HTML and a feedback prompt.</p><a class="tool-card-link" href="#action">Action preview <span aria-hidden="true">→</span></a></li>
       <li class="tool-card"><h3>Java</h3><p>The same diagrams for Java through the optional <code>codepicture[java]</code> extra, built on tree-sitter. Calls resolve through imports, base classes and declared types.</p><a class="tool-card-link" href="https://github.com/lunacloud-ai-dev/code-picture#milestones-4-to-6-java-c-and-rust">Language details <span aria-hidden="true">→</span></a></li>
       <li class="tool-card"><h3>C#</h3><p>C# through the optional <code>codepicture[csharp]</code> extra, including <code>partial</code> classes across files and parent-namespace lookups.</p><a class="tool-card-link" href="https://github.com/lunacloud-ai-dev/code-picture#milestones-4-to-6-java-c-and-rust">Language details <span aria-hidden="true">→</span></a></li>
@@ -2257,12 +2257,12 @@
 
     <section id="interfaces" tabindex="-1" class="doc-section deferred-section">
       <h2>Interfaces</h2>
-      <div class="callout-warn"><p><strong>Available now.</strong> The CLI, the <code>/code-picture</code> command, the GitHub Action, Java, C# and Rust work today. Rendered files are planned.</p></div>
+      <div class="callout-warn"><p><strong>Available now.</strong> The CLI, the <code>/luna-app-codepicture</code> command, the GitHub Action, Java, C# and Rust work today. Rendered files are planned.</p></div>
 
       <h3 id="cli">CLI</h3>
       <figure class="code-block copyable">
         <figcaption id="cap-cli" class="code-head">
-          <span>codepicture</span>
+          <span>luna-app-codepicture</span>
           <span class="code-meta">Available now</span>
         </figcaption>
         <div class="code-body">
@@ -2273,41 +2273,42 @@
             </button>
             <span class="tip" role="status"></span>
           </span>
-          <pre role="region" aria-labelledby="cap-cli" tabindex="0"><code id="code-cli">codepicture diff . --base main --head HEAD      # PR overlay between two refs
-codepicture diff . --head WORKTREE              # committed + uncommitted work vs default branch
-codepicture diff . --base HEAD --head WORKTREE  # only uncommitted changes
-codepicture map  .                              # repo map
-codepicture diff . --no-edge-labels             # hide call arguments and signatures
-codepicture help                                # version, commands and their usage
-codepicture diff . --head WORKTREE --format html --style sketch --open</code></pre>
+          <pre role="region" aria-labelledby="cap-cli" tabindex="0"><code id="code-cli">luna-app-codepicture diff . --base main --head HEAD      # PR overlay between two refs
+luna-app-codepicture diff . --head WORKTREE              # committed + uncommitted work vs default branch
+luna-app-codepicture diff . --base HEAD --head WORKTREE  # only uncommitted changes
+luna-app-codepicture map  .                              # repo map
+luna-app-codepicture diff . --no-edge-labels             # hide call arguments and signatures
+luna-app-codepicture help                                # version, commands and their usage
+luna-app-codepicture diff . --head WORKTREE --format html --style sketch --open</code></pre>
         </div>
       </figure>
 
-      <h3 id="claude-code"><code>/code-picture</code> in Claude Code, Copilot, Gemini CLI and Antigravity</h3>
+      <h3 id="claude-code"><code>/luna-app-codepicture</code> in Claude Code, Copilot, Gemini CLI and Antigravity</h3>
       <figure class="code-block copyable">
         <figcaption id="cap-cc" class="code-head">
-          <span>/code-picture</span>
+          <span>/luna-app-codepicture</span>
           <span class="code-meta">Available now</span>
         </figcaption>
         <div class="code-body">
           <span class="copy">
-            <button type="button" class="copy-button" command="--copy" commandfor="code-cc" aria-label="Copy /code-picture command examples">
+            <button type="button" class="copy-button" command="--copy" commandfor="code-cc" aria-label="Copy /luna-app-codepicture command examples">
               <svg class="ic-copy" width="14" height="14" viewBox="0 0 16 16" aria-hidden="true"><use href="#ps-ic-copy"/></svg>
               <svg class="ic-check" width="14" height="14" viewBox="0 0 16 16" aria-hidden="true"><use href="#ps-ic-check"/></svg>
             </button>
             <span class="tip" role="status"></span>
           </span>
-          <pre role="region" aria-labelledby="cap-cc" tabindex="0"><code id="code-cc">/code-picture                        # working tree vs default branch
-/code-picture --base HEAD            # only uncommitted changes
-/code-picture --style sketch --open  # open the hand-drawn HTML
-/code-picture map                    # repo map</code></pre>
+          <pre role="region" aria-labelledby="cap-cc" tabindex="0"><code id="code-cc">/luna-app-codepicture                        # working tree vs default branch
+/luna-app-codepicture --base HEAD            # only uncommitted changes
+/luna-app-codepicture --style sketch --open  # open the hand-drawn HTML
+/luna-app-codepicture map                    # repo map</code></pre>
         </div>
       </figure>
-      <p>Install it once with <code>codepicture install-skill</code> (all four agents, every repo) or <code>codepicture install-skill --scope project</code> (shared with the team in <code>.claude/skills</code> and <code>.agents/skills</code>). The command only runs <code>codepicture</code>, only when you type it, and writes output to a temp folder, never into the repo. The same skill works in Claude Code, GitHub Copilot CLI, VS Code Copilot Chat, Gemini CLI and Google Antigravity.</p>
+      <p>Install it once with <code>luna-app-codepicture install-skill</code> (all four agents, every repo) or <code>luna-app-codepicture install-skill --scope project</code> (shared with the team in <code>.claude/skills</code> and <code>.agents/skills</code>). The command only runs <code>luna-app-codepicture</code>, only when you type it, and writes output to a temp folder, never into the repo. The same skill works in Claude Code, GitHub Copilot CLI, VS Code Copilot Chat, Gemini CLI and Google Antigravity.</p>
+      <p>It used to be called <code>/code-picture</code>: <code>install-skill</code> removes the old copy it installed. In the terminal the old name <code>codepicture</code> still works.</p>
 
       <h3 id="action">GitHub Action</h3>
       <ul>
-        <li>Say yes when the installer asks, or run <code>codepicture install-action</code> in your repository. It writes <code>.github/workflows/codepicture.yml</code>, pinned to your release and its SHA-256 checksum; commit and push it to turn the Action on.</li>
+        <li>Say yes when the installer asks, or run <code>luna-app-codepicture install-action</code> in your repository. It writes <code>.github/workflows/codepicture.yml</code>, pinned to your release and its SHA-256 checksum; commit and push it to turn the Action on.</li>
         <li>Runs on <code>pull_request</code> for changes to <code>**.py</code>. The job that reads the PR has <code>contents: read</code> only; a second job with <code>pull-requests: write</code> posts the comment and runs no PR code. Never <code>pull_request_target</code>.</li>
         <li>Posts one sticky comment, updated on each push, with the diagram, the head SHA it was built from, an unresolved-call footer and a 👍 / 👎 feedback prompt.</li>
         <li>Uploads the HTML (and, once rendered files ship, SVG, PNG, PDF) as a workflow artifact to download.</li>
@@ -2346,8 +2347,8 @@ codepicture diff . --head WORKTREE --format html --style sketch --open</code></p
         <li><a href="https://github.com/lunacloud-ai-dev/code-picture/blob/main/docs/adr/0001-v0-scope-and-architecture.md">ADR 0001</a>: v0 scope and architecture.</li>
         <li><a href="https://github.com/lunacloud-ai-dev/code-picture/blob/main/docs/adr/0002-v0.1-implementation-decisions.md">ADR 0002</a>: v0.1 implementation decisions.</li>
         <li><a href="https://github.com/lunacloud-ai-dev/code-picture/blob/main/docs/adr/0003-local-worktree-and-claude-code-command.md">ADR 0003</a>: working-tree view, Claude Code command and release order.</li>
-        <li><a href="https://github.com/lunacloud-ai-dev/code-picture/blob/main/docs/adr/0006-code-picture-for-claude-and-copilot.md">ADR 0006</a>: <code>/code-picture</code> in Claude Code and GitHub Copilot.</li>
-        <li><a href="https://github.com/lunacloud-ai-dev/code-picture/blob/main/docs/adr/0008-code-picture-for-gemini-and-antigravity.md">ADR 0008</a>: <code>/code-picture</code> in Gemini CLI and Google Antigravity.</li>
+        <li><a href="https://github.com/lunacloud-ai-dev/code-picture/blob/main/docs/adr/0006-code-picture-for-claude-and-copilot.md">ADR 0006</a>: <code>/luna-app-codepicture</code> in Claude Code and GitHub Copilot.</li>
+        <li><a href="https://github.com/lunacloud-ai-dev/code-picture/blob/main/docs/adr/0008-code-picture-for-gemini-and-antigravity.md">ADR 0008</a>: <code>/luna-app-codepicture</code> in Gemini CLI and Google Antigravity.</li>
         <li><a href="https://github.com/lunacloud-ai-dev/code-picture/blob/main/docs/adr/0005-java-csharp-rust-support.md">ADR 0005</a>: Java, C# and Rust support.</li>
         <li><a href="https://github.com/lunacloud-ai-dev/code-picture/blob/main/CHANGELOG.md">Changelog</a>.</li>
       </ul>
