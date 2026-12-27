@@ -34,7 +34,7 @@ The user's arguments are the text after `/luna-app-codepicture`. It may be empty
 Run `luna-app-codepicture --version`. If the command is not found, tell the user:
 
 > `luna-app-codepicture` is not installed. Install the latest
-> release from https://github.com/lunacloud-ai-dev/code-picture#quick-start (its `install.py` also
+> release from https://github.com/lunacloud-ai-dev/codepicture#quick-start (its `install.py` also
 > adds this name to an older `codepicture` install), then run `/luna-app-codepicture` again.
 
 Then stop. Do not install anything yourself.

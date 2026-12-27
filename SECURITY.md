@@ -3,7 +3,7 @@
 ## Reporting a vulnerability
 
 Please do not open a public issue for a security problem. Use
-[private vulnerability reporting](https://github.com/lunacloud-ai-dev/code-picture/security/advisories/new)
+[private vulnerability reporting](https://github.com/lunacloud-ai-dev/codepicture/security/advisories/new)
 instead: only the maintainers see it.
 
 Helpful details: the version (`luna-app-codepicture --version`), your operating system, the steps or a
@@ -11,7 +11,7 @@ small repository that shows the problem, and what an attacker gains.
 
 ## Supported versions
 
-Only the [latest release](https://github.com/lunacloud-ai-dev/code-picture/releases/latest) gets
+Only the [latest release](https://github.com/lunacloud-ai-dev/codepicture/releases/latest) gets
 security fixes. `install.py --upgrade` moves to it.
 
 ## What counts

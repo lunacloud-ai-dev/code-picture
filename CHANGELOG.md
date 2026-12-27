@@ -8,6 +8,10 @@ when one exists for that version.
 
 ## Unreleased
 
+- The repository was renamed to `lunacloud-ai-dev/codepicture`: README, project site
+  (`https://lunacloud-ai-dev.github.io/codepicture/`), install guide, release-archive README,
+  `/luna-app-codepicture` skill, workflow template and `install.py` downloads use the new address.
+  Installers and workflows from earlier releases keep working through GitHub's redirect.
 - **Renamed commands (ADR 0010):** the agent command `/code-picture` is now
   `/luna-app-codepicture`, and the terminal command `codepicture` is now `luna-app-codepicture`.
   `codepicture` still works in the terminal; Action workflows, settings and the package name do

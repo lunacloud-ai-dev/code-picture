@@ -97,7 +97,7 @@ internal repos.
 ## One-time repository setup (admin)
 
 1. Apply the branch ruleset so `validate` is required on `main`:
-   `gh api -X POST repos/lunacloud-ai-dev/code-picture/rulesets --input .github/rulesets/main.json`
+   `gh api -X POST repos/lunacloud-ai-dev/codepicture/rulesets --input .github/rulesets/main.json`
    (or Settings > Rules > Rulesets > Import).
 2. Settings > Actions > General > Workflow permissions: read-only default is fine; the
    `release` job asks for `contents: write` itself.

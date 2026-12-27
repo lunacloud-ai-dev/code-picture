@@ -4,8 +4,8 @@ CodePicture turns a Python git diff (or a whole repository) into a call-graph di
 Mermaid text and a self-contained, zoomable HTML page that works offline. It shows which
 functions a change adds, changes or deletes, who calls them, and what they call.
 
-Project site: https://lunacloud-ai-dev.github.io/code-picture/ ·
-Source and issues: https://github.com/lunacloud-ai-dev/code-picture
+Project site: https://lunacloud-ai-dev.github.io/codepicture/ ·
+Source and issues: https://github.com/lunacloud-ai-dev/codepicture
 
 ## What is in this folder
 
@@ -111,4 +111,4 @@ More options (`--home`, `--bin-dir`, `--no-modify-path`, `--quiet`): `python3 in
 
 {{KNOWN_ISSUES}}
 
-Report bugs at https://github.com/lunacloud-ai-dev/code-picture/issues.
+Report bugs at https://github.com/lunacloud-ai-dev/codepicture/issues.

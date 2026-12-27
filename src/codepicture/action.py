@@ -25,8 +25,13 @@ _SHA_LINE = re.compile(r'(?m)^( +CODEPICTURE_SHA256: )"([^"\n]*)"')
 _RELEASE_TAG = re.compile(r"v([0-9]+)\.([0-9]+)\.([0-9]+)")
 _SHA256 = re.compile(r"[0-9a-f]{64}")
 # SHA-256 of earlier templates (as shipped, with "v0.0.0"), so that an unedited copy is
-# updated without --force. v0.12.0 to v0.12.2:
-_EARLIER_TEMPLATES = frozenset({"6acd67835a786382d3b5c6c4cbf2ab9f08a4180366f5abefa188810776d9b005"})
+# updated without --force.
+_EARLIER_TEMPLATES = frozenset(
+    {
+        "6acd67835a786382d3b5c6c4cbf2ab9f08a4180366f5abefa188810776d9b005",  # v0.12.0 to v0.12.2
+        "808fffcce1e1d9f7eedf037bf38f9e2a52ef40822b49eaba84a3586ab0e24519",  # v0.13.0 to v0.14.1
+    }
+)
 
 
 class ActionError(Exception):
