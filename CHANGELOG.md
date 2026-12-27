@@ -28,6 +28,7 @@ when one exists for that version.
 - `install.py --upgrade` and `--uninstall` remove only environments the installer made, even when
   `--home` names a folder with other `venv-*` folders.
 - Added `SECURITY.md` with how to report a vulnerability.
+- Website: the footer now has the lunacloud copyright, license, trademark and AI output notes, and a contact address.
 
 ## 0.13.0
 
