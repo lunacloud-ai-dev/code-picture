@@ -6,7 +6,7 @@ Please do not open a public issue for a security problem. Use
 [private vulnerability reporting](https://github.com/lunacloud-ai-dev/code-picture/security/advisories/new)
 instead: only the maintainers see it.
 
-Helpful details: the version (`codepicture --version`), your operating system, the steps or a
+Helpful details: the version (`luna-app-codepicture --version`), your operating system, the steps or a
 small repository that shows the problem, and what an attacker gains.
 
 ## Supported versions

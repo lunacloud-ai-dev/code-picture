@@ -8,6 +8,12 @@ when one exists for that version.
 
 ## Unreleased
 
+- **Renamed commands (ADR 0010):** the agent command `/code-picture` is now
+  `/luna-app-codepicture`, and the terminal command `codepicture` is now `luna-app-codepicture`.
+  `codepicture` still works in the terminal; Action workflows, settings and the package name do
+  not change. Run the new archive's `install.py`, then `luna-app-codepicture install-skill`,
+  which removes the unedited `/code-picture` skill. Messages now start with
+  `luna-app-codepicture:`; `--version` still prints `codepicture X.Y.Z`.
 - Values that look like secrets are shown as `***` in labels: string values of names such as
   `password`, `token` or `api_key`, credentials in URLs and connection strings, and well-known
   key formats.

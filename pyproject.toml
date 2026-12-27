@@ -25,6 +25,8 @@ all = [
 ]
 
 [project.scripts]
+luna-app-codepicture = "codepicture.cli:main"
+# The name before ADR 0010. GitHub Action workflows in other repositories call it.
 codepicture = "codepicture.cli:main"
 
 [tool.hatch.version]

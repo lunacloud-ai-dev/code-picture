@@ -2,6 +2,8 @@
 
 - **Status:** Accepted
 - **Date:** 2026-12-20
+- **Amended by:** [ADR 0010](0010-rename-commands.md) (both commands are now
+  `luna-app-codepicture`)
 - **Deciders:** Emre
 - **Amends:** [ADR 0006](0006-code-picture-for-claude-and-copilot.md) Decisions 2, 3 and 4
   (supported surfaces, permissions, and `install-skill` agent targets)

@@ -58,7 +58,7 @@ SCOPES = {
     "cli": "CLI",
     "html": "HTML",
     "installer": "Installer",
-    "skill": "/code-picture",
+    "skill": "/luna-app-codepicture",
     "action": "Action",
 }
 # Same feature words as next-bump.sh (minor bump), plus the usual fix words.

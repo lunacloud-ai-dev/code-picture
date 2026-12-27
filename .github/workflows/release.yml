@@ -174,8 +174,10 @@ jobs:
         run: |
           python -m venv "$RUNNER_TEMP/smoke"
           "$RUNNER_TEMP/smoke/bin/python" -m pip install --no-deps --no-index "$RUNNER_TEMP/pkg/codepicture-${VERSION}-py3-none-any.whl"
-          got=$("$RUNNER_TEMP/smoke/bin/codepicture" --version)
-          [ "$got" = "codepicture $VERSION" ] || { echo "::error::console script printed '$got'"; exit 1; }
+          for name in luna-app-codepicture codepicture; do  # the command and its old name
+            got=$("$RUNNER_TEMP/smoke/bin/$name" --version)
+            [ "$got" = "codepicture $VERSION" ] || { echo "::error::console script $name printed '$got'"; exit 1; }
+          done
           "$RUNNER_TEMP/smoke/bin/python" -I -m codepicture --version
 
       - name: Smoke test the installer from each unpacked archive (no network)
@@ -193,8 +195,10 @@ jobs:
             out=$(sh "$bundle/install.sh" "${where[@]}")
             echo "$out"
             ! grep -q 'checksum not verified' <<<"$out" || { echo "::error::bundled wheel not verified"; exit 1; }
-            got=$("$RUNNER_TEMP/cp-bin/codepicture" --version)
-            [ "$got" = "codepicture $VERSION" ] || { echo "::error::launcher printed '$got'"; exit 1; }
+            for name in luna-app-codepicture codepicture; do
+              got=$("$RUNNER_TEMP/cp-bin/$name" --version)
+              [ "$got" = "codepicture $VERSION" ] || { echo "::error::launcher $name printed '$got'"; exit 1; }
+            done
             sh "$bundle/install.sh" --uninstall "${where[@]}"
             [ ! -e "$RUNNER_TEMP/cp-home" ] || { echo "::error::uninstall left files"; exit 1; }
           done

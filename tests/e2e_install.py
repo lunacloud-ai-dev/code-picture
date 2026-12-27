@@ -134,7 +134,8 @@ def main() -> int:
         (staged / "SHA256SUMS").write_text(f"{digest}  {wheel.name}\n", encoding="utf-8")
         home, bin_dir = tmp / "home", tmp / "bin"
         where = ["--home", str(home), "--bin-dir", str(bin_dir)]
-        launcher = bin_dir / ("codepicture.cmd" if WINDOWS else "codepicture")
+        launcher = bin_dir / ("luna-app-codepicture.cmd" if WINDOWS else "luna-app-codepicture")
+        old_launcher = bin_dir / launcher.name.removeprefix("luna-app-")
         before = user_path()
 
         start = tmp / "start"  # the installer ignores Python files where it is started
@@ -153,6 +154,8 @@ def main() -> int:
         (shadow / "codepicture" / "__init__.py").write_text("raise SystemExit('shadowed')\n")
         proc = run([str(launcher), "--version"], cwd=shadow)
         check(proc.stdout.strip() == f"codepicture {version}", "launcher runs the installed CLI")
+        proc = run([str(old_launcher), "--version"], cwd=shadow)
+        check(proc.stdout.strip() == f"codepicture {version}", "the old command name still works")
         out = tmp / "map"
         proc = run([str(launcher), "map", str(ROOT), "--format", "html", "--out", str(out)])
         check(proc.returncode == 0 and (out / "map.html").is_file(), "launcher draws a repo map")
@@ -166,7 +169,7 @@ def main() -> int:
 
         proc = run(wrapper("--uninstall", *where))
         check(proc.returncode == 0, "uninstall")
-        check(not home.exists() and not launcher.exists(), "no files or launcher left")
+        check(not home.exists() and not any(bin_dir.glob("*")), "no files or launchers left")
         if WINDOWS:
             check(not in_user_path(bin_dir), "launcher folder removed from the user PATH")
             now = user_path()

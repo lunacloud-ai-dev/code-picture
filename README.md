@@ -30,9 +30,9 @@ CodePicture turns a pull request into a diagram that shows which functions it ad
 changes, or deletes, who calls them, and what they call. The goal is to answer
 "what does this change touch?" in seconds instead of minutes of scrolling.
 
-> **Status:** milestones 1 to 6 are released: the `codepicture` CLI (`diff`, `map`,
+> **Status:** milestones 1 to 6 are released: the `luna-app-codepicture` CLI (`diff`, `map`,
 > working-tree view, Mermaid and zoomable HTML, edge labels, `help`), the installer for macOS,
-> Linux and Windows, automatic releases, the `/code-picture` command for Claude Code, GitHub
+> Linux and Windows, automatic releases, the `/luna-app-codepicture` command for Claude Code, GitHub
 > Copilot, Gemini CLI and Google Antigravity, the GitHub Action, Java (milestone 4), C#
 > (milestone 5) and Rust (milestone 6). Rendered files are planned.
 > Every validated merge to `main` ships a release; milestones below are named by feature,
@@ -42,8 +42,9 @@ changes, or deletes, who calls them, and what they call. The goal is to answer
 > [docs/adr/0003-local-worktree-and-claude-code-command.md](docs/adr/0003-local-worktree-and-claude-code-command.md),
 > [docs/adr/0004-edge-labels.md](docs/adr/0004-edge-labels.md),
 > [docs/adr/0006-code-picture-for-claude-and-copilot.md](docs/adr/0006-code-picture-for-claude-and-copilot.md),
-> [docs/adr/0007-external-interactions.md](docs/adr/0007-external-interactions.md) and
-> [docs/adr/0008-code-picture-for-gemini-and-antigravity.md](docs/adr/0008-code-picture-for-gemini-and-antigravity.md).
+> [docs/adr/0007-external-interactions.md](docs/adr/0007-external-interactions.md),
+> [docs/adr/0008-code-picture-for-gemini-and-antigravity.md](docs/adr/0008-code-picture-for-gemini-and-antigravity.md) and
+> [docs/adr/0010-rename-commands.md](docs/adr/0010-rename-commands.md).
 
 ## Quick start
 
@@ -52,17 +53,17 @@ Download `codepicture-X.Y.Z.zip` (or `.tar.gz`) from the
 in the `codepicture-X.Y.Z/` folder run:
 
 ```bash
-python3 -I install.py                              # py -3 -I install.py on Windows
-codepicture diff . --head WORKTREE --open          # your uncommitted work, in the browser
-codepicture diff . --base main --head HEAD         # Mermaid on stdout
-codepicture diff . --out build/picture             # diff.mmd + diff.html (config formats)
-codepicture map . --format html --out build/map    # module map
-codepicture install-skill                          # adds /code-picture to Claude, Copilot, Gemini, Antigravity
-codepicture install-action                         # adds the pull request GitHub Action to this repo
-codepicture help                                   # version, commands and their usage
+python3 -I install.py                                       # py -3 -I install.py on Windows
+luna-app-codepicture diff . --head WORKTREE --open          # your uncommitted work, in the browser
+luna-app-codepicture diff . --base main --head HEAD         # Mermaid on stdout
+luna-app-codepicture diff . --out build/picture             # diff.mmd + diff.html (config formats)
+luna-app-codepicture map . --format html --out build/map    # module map
+luna-app-codepicture install-skill                          # adds /luna-app-codepicture to Claude, Copilot, Gemini, Antigravity
+luna-app-codepicture install-action                         # adds the pull request GitHub Action to this repo
+luna-app-codepicture help                                   # version, commands and their usage
 ```
 
-`install.py` puts a `codepicture` launcher on your PATH (macOS, Linux, Windows) and also
+`install.py` puts a `luna-app-codepicture` launcher on your PATH (macOS, Linux, Windows) and also
 takes `--upgrade` (downloads the latest release) and `--uninstall`. For Java, C# or Rust add
 `--extras java,csharp,rust` (or `all`): the tree-sitter parsers come from PyPI, pinned and
 hash-checked, and `--upgrade` keeps them. At the end it asks whether to add the
@@ -114,7 +115,7 @@ release. Report bugs in [GitHub issues](https://github.com/lunacloud-ai-dev/code
   chains are marked once, where the builder is created (`new ProcessBuilder("git")`,
   `Command::new("git")`).
 - **Files your Python cannot parse are skipped** (syntax errors, or syntax newer than the
-  Python that runs `codepicture`). They are named in the footer. Install with the newest
+  Python that runs `luna-app-codepicture`). They are named in the footer. Install with the newest
   Python your code needs.
 - **Heavily edited renames and moves** show as a delete plus an add.
 - **Large changes are capped** at 40 nodes (`--max-nodes`). The rest collapse into module
@@ -132,7 +133,7 @@ release. Report bugs in [GitHub issues](https://github.com/lunacloud-ai-dev/code
   arguments.
 - **Readable text is shown as written.** Hidden characters and formatting from the analysed code
   are made visible or inert, but a name or argument can still contain ordinary words addressed
-  to a reviewer or an AI agent. `/code-picture` tells the agent to ignore them; other agents
+  to a reviewer or an AI agent. `/luna-app-codepicture` tells the agent to ignore them; other agents
   that read a picture or PR comment need the same rule.
 - **Secrets in code can still show.** Likely secret values in call arguments are shown as `***`,
   judged by common names and key formats. Others are drawn as written.
@@ -154,14 +155,14 @@ PRs are out of scope until the internal pilot succeeds.
 | Reviewer | Understand a PR quickly | PR overlay diagram in a PR comment |
 | Approver / lead | Judge risk before merging | Impacted callers, plus an unresolved-call count |
 | New contributor | Learn the layout | Repo map (byproduct of the same graph) |
-| Developer (with or without an AI agent) | See what they are changing right now, before committing | `/code-picture` in Claude Code, GitHub Copilot, Gemini CLI or Antigravity, including uncommitted changes |
+| Developer (with or without an AI agent) | See what they are changing right now, before committing | `/luna-app-codepicture` in Claude Code, GitHub Copilot, Gemini CLI or Antigravity, including uncommitted changes |
 
 ## Success criteria
 
 Qualitative, but captured on purpose:
 
 - The formal pilot starts with the GitHub Action (milestone 3). Until then, collect informal notes from
-  local `codepicture` and `/code-picture` use.
+  local `luna-app-codepicture` and `/luna-app-codepicture` use.
 - Every diagram comment ends with a prompt: react 👍 / 👎 and reply "what was missing?".
 - After **10 to 20 reviewed PRs** on the pilot repo, review the reactions and replies and
   decide: continue, change course, or stop.
@@ -177,37 +178,37 @@ these milestones in order: v0.1 = 1, v0.2 = 2, v0.3 = 3, v0.4 to v0.6 = 4 to 6, 
 
 ### Milestone 1: CLI
 
-1. **Diff overlay** (`codepicture diff`): changed, added, and deleted functions plus one hop
+1. **Diff overlay** (`luna-app-codepicture diff`): changed, added, and deleted functions plus one hop
    of callers and callees, between two refs.
 2. **Working-tree view** (`--head WORKTREE`): committed branch work plus staged, unstaged and
    new untracked `.py` files, compared with the default branch.
-3. **Repo map** (`codepicture map`): module-level graph, built from the same analysis.
+3. **Repo map** (`luna-app-codepicture map`): module-level graph, built from the same analysis.
 4. **Outputs:** Mermaid and zoomable, offline HTML (`--open` opens it in the browser).
 5. **Styles:** `clean` and `sketch`.
 6. **Edge labels:** call-site arguments and the callee's signature on each edge, with inferred
    return types marked `~` ([ADR 0004](docs/adr/0004-edge-labels.md)). `--no-edge-labels` or
    the HTML toggle hides them.
-7. **`codepicture help`:** version, commands and their usage.
+7. **`luna-app-codepicture help`:** version, commands and their usage.
 8. **Installer:** install, upgrade and uninstall on macOS, Linux and Windows
    ([docs/install.md](docs/install.md)).
 9. **Automatic releases:** every validated merge to `main` ships a GitHub Release
    ([docs/ci.md](docs/ci.md)).
 
-### Milestone 2: `/code-picture` command for Claude Code, Copilot, Gemini CLI and Antigravity
+### Milestone 2: `/luna-app-codepicture` command for Claude Code, Copilot, Gemini CLI and Antigravity
 
-- One thin agent skill, `/code-picture [flags]`, that runs the CLI on the working tree,
+- One thin agent skill, `/luna-app-codepicture [flags]`, that runs the CLI on the working tree,
   shows the Mermaid and a short summary in chat, and writes (or `--open`s) the HTML.
 - Works in Claude Code, GitHub Copilot CLI, VS Code Copilot Chat, Gemini CLI and Google
   Antigravity from the same `SKILL.md`
   ([ADR 0006](docs/adr/0006-code-picture-for-claude-and-copilot.md),
   [ADR 0008](docs/adr/0008-code-picture-for-gemini-and-antigravity.md)).
-- `codepicture install-skill` installs it for one or all.
+- `luna-app-codepicture install-skill` installs it for one or all.
 
 ### Milestone 3: GitHub Action
 
 - `--format comment` (sticky PR comment Markdown, always `clean`) plus `--artifact-url`.
 - Example workflow that posts one sticky comment per PR and uploads the HTML artifact.
-- `codepicture install-action`, also offered by the installer, adds it to a repository.
+- `luna-app-codepicture install-action`, also offered by the installer, adds it to a repository.
 - Starts the pilot on Prompt-suite (copy the example workflow there once released).
 - Also in this timeframe: a refactor PR that puts Python behind a language-neutral
   `LanguageParser` interface, with no output change.
@@ -229,8 +230,8 @@ One milestone and one PR per language, in priority order: **Java, C#, Rust**. Se
 **Java:**
 
 ```bash
-python3 -I install.py --extras java       # or: pip install "codepicture[java]" (pinned)
-codepicture diff . --head WORKTREE         # .java and .py changes in one picture
+python3 -I install.py --extras java                # or: pip install "codepicture[java]" (pinned)
+luna-app-codepicture diff . --head WORKTREE         # .java and .py changes in one picture
 ```
 
 - Boxes are files, named `<package>.<FileName>` (`com.acme.billing.Invoice`); nodes use the
@@ -425,14 +426,14 @@ colour, the same in every diagram:
 ### CLI
 
 ```bash
-codepicture diff PATH --base main --head HEAD   # PR overlay between two refs
-codepicture diff PATH --head WORKTREE           # committed + uncommitted work vs default branch
-codepicture diff PATH --base HEAD --head WORKTREE   # only uncommitted changes
-codepicture map  PATH                           # repo map
-codepicture install-skill [--agent claude|copilot|gemini|antigravity|all] [--scope user|project]  # install /code-picture
-codepicture install-action [PATH] [--ref TAG] [--sha256 HASH] [--force]  # add the GitHub Action workflow to a repo
-codepicture help [COMMAND]                      # version, commands, usage; or one command's options
-codepicture --version
+luna-app-codepicture diff PATH --base main --head HEAD   # PR overlay between two refs
+luna-app-codepicture diff PATH --head WORKTREE           # committed + uncommitted work vs default branch
+luna-app-codepicture diff PATH --base HEAD --head WORKTREE   # only uncommitted changes
+luna-app-codepicture map  PATH                           # repo map
+luna-app-codepicture install-skill [--agent claude|copilot|gemini|antigravity|all] [--scope user|project]  # install /luna-app-codepicture
+luna-app-codepicture install-action [PATH] [--ref TAG] [--sha256 HASH] [--force]  # add the GitHub Action workflow to a repo
+luna-app-codepicture help [COMMAND]                      # version, commands, usage; or one command's options
+luna-app-codepicture --version
 
   --format mermaid|html|comment    # repeatable; milestone 7 adds svg|png|pdf
   --style  clean|sketch
@@ -451,17 +452,17 @@ codepicture --version
 branches come first because a local `main` is often behind. `--format comment` is rejected with
 `--head WORKTREE`, because PR comments describe committed SHAs only.
 
-`codepicture help` (same as `-h`, `-help` or `--help`) prints the version, each command with a
-short description, and each command's usage. `codepicture help diff` (same as `diff -h`) lists
+`luna-app-codepicture help` (same as `-h`, `-help` or `--help`) prints the version, each command with a
+short description, and each command's usage. `luna-app-codepicture help diff` (same as `diff -h`) lists
 every option of one command.
 
-### `/code-picture` command (Claude Code, Copilot, Gemini CLI and Antigravity)
+### `/luna-app-codepicture` command (Claude Code, Copilot, Gemini CLI and Antigravity)
 
 ```text
-/code-picture                       # working tree vs default branch
-/code-picture --base HEAD           # only uncommitted changes
-/code-picture --style sketch --open # open the hand-drawn HTML in the browser
-/code-picture map                   # repo map
+/luna-app-codepicture                       # working tree vs default branch
+/luna-app-codepicture --base HEAD           # only uncommitted changes
+/luna-app-codepicture --style sketch --open # open the hand-drawn HTML in the browser
+/luna-app-codepicture map                   # repo map
 ```
 
 One [agent skill](https://agentskills.io/specification) that works in
@@ -470,33 +471,48 @@ One [agent skill](https://agentskills.io/specification) that works in
 [VS Code Copilot Chat](https://code.visualstudio.com/docs/agent-customization/agent-skills),
 [Gemini CLI](https://geminicli.com/docs/cli/skills/) and
 [Google Antigravity](https://antigravity.google/docs/skills/) (App, CLI, IDE, IDE extensions and
-Remote Agents). Install it with `codepicture install-skill`:
+Remote Agents). Install it with `luna-app-codepicture install-skill`:
 
 | Command | Installs to |
 |---------|-------------|
-| `codepicture install-skill` | `~/.claude/skills/`, `~/.copilot/skills/`, `~/.gemini/skills/` and `~/.gemini/config/skills/` (every repo) |
-| `codepicture install-skill --agent claude` | `~/.claude/skills/` |
-| `codepicture install-skill --agent copilot` | `~/.copilot/skills/` |
-| `codepicture install-skill --agent gemini` | `~/.gemini/skills/` |
-| `codepicture install-skill --agent antigravity` | `~/.gemini/config/skills/` |
-| `codepicture install-skill --scope project` | `<repo>/.claude/skills/` (Claude Code and Copilot) and `<repo>/.agents/skills/` (Antigravity and Gemini CLI) |
+| `luna-app-codepicture install-skill` | `~/.claude/skills/`, `~/.copilot/skills/`, `~/.gemini/skills/` and `~/.gemini/config/skills/` (every repo) |
+| `luna-app-codepicture install-skill --agent claude` | `~/.claude/skills/` |
+| `luna-app-codepicture install-skill --agent copilot` | `~/.copilot/skills/` |
+| `luna-app-codepicture install-skill --agent gemini` | `~/.gemini/skills/` |
+| `luna-app-codepicture install-skill --agent antigravity` | `~/.gemini/config/skills/` |
+| `luna-app-codepicture install-skill --scope project` | `<repo>/.claude/skills/` (Claude Code and Copilot) and `<repo>/.agents/skills/` (Antigravity and Gemini CLI) |
 
 Pass `--agent copilot --scope project` to write `<repo>/.github/skills/`, or
 `--agent gemini --scope project` to write `<repo>/.gemini/skills/` explicitly.
 
-It passes its arguments to `codepicture diff . --head WORKTREE`, writes output to a temp
+It passes its arguments to `luna-app-codepicture diff . --head WORKTREE`, writes output to a temp
 folder (never into the repo), then shows the Mermaid diagram, a short summary (what changed,
 which callers it affects, and any unchanged code that still calls something deleted), and the
 HTML path. `install-skill` refuses to overwrite a skill file that differs from the installed
 version's copy (for example after an upgrade or a local edit) unless you pass `--force`. It
-only runs `codepicture`, and only when the user types the command. Claude Code runs it without
+only runs `luna-app-codepicture`, and only when the user types the command. Claude Code runs it without
 asking; Copilot asks before each run unless you allow it, for example
-`copilot --allow-tool='shell(codepicture:*)'`; Antigravity asks unless you add
-`command(codepicture)` in `/permissions`; Gemini CLI asks unless you pick "Allow always" or add
+`copilot --allow-tool='shell(luna-app-codepicture:*)'`; Antigravity asks unless you add
+`command(luna-app-codepicture)` in `/permissions`; Gemini CLI asks unless you pick "Allow always" or add
 a policy engine rule. See
 [ADR 0003](docs/adr/0003-local-worktree-and-claude-code-command.md),
 [ADR 0006](docs/adr/0006-code-picture-for-claude-and-copilot.md) and
 [ADR 0008](docs/adr/0008-code-picture-for-gemini-and-antigravity.md).
+
+#### Coming from `/code-picture` and `codepicture`
+
+Both commands are now called `luna-app-codepicture`
+([ADR 0010](docs/adr/0010-rename-commands.md)). To move:
+
+1. Run the `install.py` of the newest release archive. An older copy's `--upgrade` does not add
+   the new name.
+2. Run `luna-app-codepicture install-skill`, with the same `--agent` and `--scope` as before. It
+   adds `/luna-app-codepicture` and removes the `/code-picture` file it installed earlier. A copy
+   you edited stays, and its path is printed so you can delete it yourself.
+
+In the terminal, `codepicture` keeps working as another name for the same command. GitHub Action
+workflows need no change. The package, the settings (`[tool.codepicture]`) and the file names keep
+the name `codepicture`.
 
 ### Configuration
 
@@ -529,7 +545,7 @@ exclude_defaults = true         # built-in excludes per language, such as **/tar
 
 ### GitHub Action
 
-Run `codepicture install-action` in your repo, or say yes when the installer asks. It writes
+Run `luna-app-codepicture install-action` in your repo, or say yes when the installer asks. It writes
 `.github/workflows/codepicture.yml`, pinned to the release you have installed and the SHA-256
 of its wheel; commit and push the file to turn the Action on. Run it again after an upgrade to
 move the pin. A workflow you edited is only replaced with `--force`. To pin another release,
@@ -540,7 +556,7 @@ release's archive. By hand: copy
 ([.github/workflows/codepicture.yml](.github/workflows/codepicture.yml)), installed from the PR.
 
 - **Two jobs:** `picture` checks out the PR with a read-only token, runs
-  `codepicture diff --format html` and `--format comment --artifact-url ...`, and uploads both.
+  `luna-app-codepicture diff --format html` and `--format comment --artifact-url ...`, and uploads both.
   `comment` has `pull-requests: write`, runs no PR code, and only upserts `comment.md` with
   `actions/github-script`. Fork PRs get no comment (their token is read-only).
 - **Install:** the release wheel is checked against the pinned SHA-256, and the Java, C# and
@@ -600,7 +616,7 @@ release's archive. By hand: copy
 
 ## Roadmap
 
-What is not in a release yet. Released milestones (CLI, `/code-picture`, GitHub Action, Java,
+What is not in a release yet. Released milestones (CLI, `/luna-app-codepicture`, GitHub Action, Java,
 C# and Rust) are described under [Scope](#scope); each ships in whatever version the
 automatic release flow gives its merge.
 

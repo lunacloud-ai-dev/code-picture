@@ -1,4 +1,4 @@
-"""Plain-text impact summary used by the CLI report and /code-picture."""
+"""Plain-text impact summary used by the CLI report and /luna-app-codepicture."""
 
 from __future__ import annotations
 

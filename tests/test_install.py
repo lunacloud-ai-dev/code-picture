@@ -484,7 +484,10 @@ def test_install_upgrade_uninstall_flow(tmp_path: Path, windows: bool) -> None:
     manifest = install.read_manifest(home)
     assert manifest is not None and manifest.version == "1.0.0"
     launcher = install.launcher_path(bin_dir, windows)
+    assert launcher.stem == "luna-app-codepicture" and manifest.launcher == str(launcher)
+    old_name = install.launcher_path(bin_dir, windows, "codepicture")
     assert install.is_our_launcher(launcher)
+    assert old_name.read_bytes() == launcher.read_bytes()
     assert Path(manifest.venv).parent == home
     if windows:
         assert install.path_contains(up.value, bin_dir, ";") and manifest.path_added
@@ -502,7 +505,7 @@ def test_install_upgrade_uninstall_flow(tmp_path: Path, windows: bool) -> None:
     assert go("--upgrade", "--wheel", str(w1), "--force") == 0
 
     assert go("--uninstall") == 0
-    assert not home.exists() and not launcher.exists()
+    assert not home.exists() and list(bin_dir.iterdir()) == []
     assert up.value == r"C:\Tools;%USERPROFILE%\bin"
     assert go("--uninstall") == 0  # nothing left: still fine
 
@@ -597,7 +600,7 @@ def test_foreign_launcher_is_never_overwritten_or_removed(
     tmp_path: Path, capsys: pytest.CaptureFixture[str]
 ) -> None:
     wheel = make_wheel(tmp_path, "1.0.0")
-    foreign = tmp_path / "bin" / "codepicture"
+    foreign = tmp_path / "bin" / "luna-app-codepicture"
     foreign.parent.mkdir()
     foreign.write_text("#!/bin/sh\necho mine\n")
     assert fake_main(tmp_path, ["--wheel", str(wheel)]) == 1
@@ -606,6 +609,48 @@ def test_foreign_launcher_is_never_overwritten_or_removed(
     assert list((tmp_path / "home").glob("venv-*")) == []
     assert fake_main(tmp_path, ["--uninstall"]) == 0
     assert "left" in capsys.readouterr().out and foreign.exists()
+
+
+def test_foreign_old_name_does_not_stop_the_install(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    wheel = make_wheel(tmp_path, "1.0.0")
+    foreign = tmp_path / "bin" / "codepicture"
+    foreign.parent.mkdir()
+    foreign.write_text("#!/bin/sh\necho mine\n")
+    assert fake_main(tmp_path, ["--wheel", str(wheel)]) == 0
+    assert f"left {foreign} alone" in capsys.readouterr().out
+    assert install.is_our_launcher(tmp_path / "bin" / "luna-app-codepicture")
+    assert fake_main(tmp_path, ["--uninstall"]) == 0
+    assert list(foreign.parent.iterdir()) == [foreign]
+    assert foreign.read_text() == "#!/bin/sh\necho mine\n"
+
+
+def test_adds_the_new_name_after_an_upgrade_by_an_older_installer(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    wheel = make_wheel(tmp_path, "1.0.0")
+    argv = ["--wheel", str(wheel)]
+    assert fake_main(tmp_path, argv) == 0
+    # What an install.py from before the rename leaves behind.
+    new, old = tmp_path / "bin" / "luna-app-codepicture", tmp_path / "bin" / "codepicture"
+    new.unlink()
+    manifest = install.read_manifest(tmp_path / "home")
+    assert manifest is not None
+    manifest.launcher = str(old)
+    install.write_manifest(tmp_path / "home", manifest)
+    capsys.readouterr()
+
+    assert fake_main(tmp_path, argv) == 0
+    out = capsys.readouterr().out
+    assert "already installed" in out and f"Added the `luna-app-codepicture` command: {new}" in out
+    assert new.read_bytes() == old.read_bytes()
+    manifest = install.read_manifest(tmp_path / "home")
+    assert manifest is not None and manifest.launcher == str(new)
+    assert fake_main(tmp_path, argv) == 0
+    assert "Added" not in capsys.readouterr().out
+    assert fake_main(tmp_path, ["--uninstall"]) == 0
+    assert list((tmp_path / "bin").iterdir()) == []
 
 
 def test_uninstall_keeps_unrelated_files_in_home(tmp_path: Path) -> None:
@@ -707,7 +752,7 @@ def test_no_answer_adds_nothing(
 ) -> None:
     monkeypatch.setattr(install, "enclosing_repo", lambda _folder: None)
     assert install_with(tmp_path, ask=Answers(*replies)) == (0, [])
-    assert "Later: codepicture install-action" in capsys.readouterr().out
+    assert "Later: luna-app-codepicture install-action" in capsys.readouterr().out
 
 
 def test_flag_adds_without_asking(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:

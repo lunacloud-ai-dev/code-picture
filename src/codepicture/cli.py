@@ -1,8 +1,9 @@
-"""Command-line entry point: `codepicture diff` and `codepicture map`."""
+"""Command-line entry point: `luna-app-codepicture diff` and `luna-app-codepicture map`."""
 
 from __future__ import annotations
 
 import argparse
+import shutil
 import sys
 import tempfile
 import webbrowser
@@ -10,7 +11,7 @@ from collections.abc import Sequence
 from dataclasses import replace
 from pathlib import Path
 
-from codepicture import __version__, action, git, skill
+from codepicture import COMMAND, __version__, action, git, skill
 from codepicture.config import FORMATS, STYLES, Config, ConfigError, load_config, read_config
 from codepicture.models import View
 from codepicture.pipeline import analyse_diff, analyse_map
@@ -127,19 +128,20 @@ def _usage_epilog(subparsers: dict[str, argparse.ArgumentParser]) -> str:
         first, *rest = parser.format_usage().removeprefix("usage: ").strip().splitlines()
         lines.append("  " + first)
         lines.extend("      " + line.strip() for line in rest)
-    lines += ["", "Run 'codepicture help COMMAND' or 'codepicture COMMAND -h' for all options."]
+    lines += ["", f"Run '{COMMAND} help COMMAND' or '{COMMAND} COMMAND -h' for all options."]
     return "\n".join(lines)
 
 
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
-        prog="codepicture",
+        prog=COMMAND,
         description=f"codepicture {__version__}: {_DESCRIPTION}",
         formatter_class=argparse.RawDescriptionHelpFormatter,
         add_help=False,
     )
     _add_help(parser)
-    parser.add_argument("--version", action="version", version=f"%(prog)s {__version__}")
+    # Older install.py copies compare this line, so it names the package (ADR 0010).
+    parser.add_argument("--version", action="version", version=f"codepicture {__version__}")
     commands = parser.add_subparsers(dest="command", metavar="COMMAND", title="commands")
     diff = _new_parser(
         commands,
@@ -173,11 +175,12 @@ def build_parser() -> argparse.ArgumentParser:
     install = _new_parser(
         commands,
         "install-skill",
-        "install the /code-picture command for Claude Code, Copilot, Gemini CLI and Antigravity",
+        "install the /luna-app-codepicture command for Claude, Copilot, Gemini and Antigravity",
         (
-            "Copy the /code-picture agent skill to user skill folders (~/.claude/skills, "
+            "Copy the /luna-app-codepicture agent skill to user skill folders (~/.claude/skills, "
             "~/.copilot/skills, ~/.gemini/skills, ~/.gemini/config/skills) with --scope user, "
-            "or into the repository with --scope project."
+            "or into the repository with --scope project. Removes the /code-picture skill that "
+            "earlier releases installed there, unless it was edited."
         ),
     )
     install.add_argument(
@@ -269,11 +272,11 @@ def _render(view: View, fmt: str, config: Config, artifact_url: str = "") -> str
 
 
 def _report(view: View, written: list[Path]) -> None:
-    print(f"codepicture: wrote {', '.join(str(path) for path in written)}", file=sys.stderr)
+    print(f"{COMMAND}: wrote {', '.join(str(path) for path in written)}", file=sys.stderr)
     for line in impact_lines(view):
-        print(f"codepicture: {line}", file=sys.stderr)
+        print(f"{COMMAND}: {line}", file=sys.stderr)
     nodes = sum(1 for node in view.nodes if not node.collapsed)
-    print(f"codepicture: {nodes} nodes; " + "; ".join(view.footer_lines()), file=sys.stderr)
+    print(f"{COMMAND}: {nodes} nodes; " + "; ".join(view.footer_lines()), file=sys.stderr)
 
 
 def _emit(view: View, config: Config, args: argparse.Namespace) -> int:
@@ -288,7 +291,7 @@ def _emit(view: View, config: Config, args: argparse.Namespace) -> int:
     if args.open and "html" not in formats:
         formats = (*formats, "html")
     # Without --out, several formats (or --open) go to a fresh temp folder, never into the
-    # repo, and the Mermaid also goes to stdout so callers such as /code-picture need not
+    # repo, and the Mermaid also goes to stdout so callers such as /luna-app-codepicture need not
     # read the file (ADR 0003, Decision 2).
     to_temp = out_dir is None
     if out_dir is None:
@@ -330,13 +333,27 @@ def _install_skill(args: argparse.Namespace) -> int:
     paths = skill.targets(args.agent, args.scope, home=Path.home(), project_root=project_root)
     for result in skill.install(paths, force=args.force):
         verb = {"written": "installed", "replaced": "replaced", "unchanged": "up to date"}
-        print(f"codepicture: {verb[result.state]}: {result.path}")
+        print(f"{COMMAND}: {verb[result.state]}: {result.path}")
+    for old in skill.remove_old(paths):
+        if old.state == "removed":
+            print(f"{COMMAND}: removed the old /{skill.OLD_SKILL_NAME}: {old.path}")
+        else:
+            print(
+                f"{COMMAND}: kept {old.path}: it was edited, so /{skill.OLD_SKILL_NAME} still "
+                "shows up; delete it if you no longer need it"
+            )
     print(
-        "codepicture: type /code-picture in Claude Code, GitHub Copilot, Gemini CLI or Antigravity."
+        f"{COMMAND}: type /{skill.SKILL_NAME} in Claude Code, GitHub Copilot, Gemini CLI "
+        "or Antigravity."
     )
+    if shutil.which(COMMAND) is None:
+        print(
+            f"{COMMAND}: the skill runs `{COMMAND}`, which is not on your PATH; run the "
+            "install.py of the latest release archive to add it"
+        )
     hint = _RELOAD_HINTS.get(args.agent)
     if hint:
-        print(f"codepicture: {hint}")
+        print(f"{COMMAND}: {hint}")
     return 0
 
 
@@ -345,12 +362,12 @@ def _install_action(args: argparse.Namespace) -> int:
     pin = action.choose_pin(__version__, args.ref, args.sha256)
     result = action.install(root, pin, force=args.force)
     if result.state == "unchanged":
-        print(f"codepicture: up to date: {result.path} ({result.ref})")
+        print(f"{COMMAND}: up to date: {result.path} ({result.ref})")
         return 0
     verb = {"added": "added", "replaced": "replaced", "repinned": "updated the version in"}
-    print(f"codepicture: {verb[result.state]} {result.path} (codepicture {result.ref})")
+    print(f"{COMMAND}: {verb[result.state]} {result.path} (codepicture {result.ref})")
     print(
-        "codepicture: commit and push this file to turn the Action on; pull requests that "
+        f"{COMMAND}: commit and push this file to turn the Action on; pull requests that "
         "touch Python, Java, C# or Rust then get a picture."
     )
     return 0
@@ -375,7 +392,7 @@ def _committed_config(repo: git.Repo, args: argparse.Namespace) -> tuple[Config,
 
 def _error(exc: Exception) -> None:
     text = " ".join(clean(line) for line in str(exc).splitlines())
-    print(f"codepicture: error: {text}", file=sys.stderr)
+    print(f"{COMMAND}: error: {text}", file=sys.stderr)
 
 
 def main(argv: Sequence[str] | None = None) -> int:
